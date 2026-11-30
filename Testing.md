@@ -8,16 +8,16 @@ Test setup: one `045e:02e6` dongle, Elite Series 1 and Series pads, Bazzite. Not
 
 | Change | Ran on hardware |
 |---|---|
-| Warm start: WLAN reset, RX drain, radio stop ([`77301ce`](https://github.com/jeanbottein/xonedo/commit/77301ce), [`6d47707`](https://github.com/jeanbottein/xonedo/commit/6d47707), [`9fbc7d6`](https://github.com/jeanbottein/xonedo/commit/9fbc7d6)) | yes: upload stalls 3 in 13 → 0 in 180+ warm loads; daily use since November |
-| Confirmed MCU commands ([`3ea4da7`](https://github.com/jeanbottein/xonedo/commit/3ea4da7)) | yes: daily use since 2026-11-28, warm reloads, `failed 0` |
-| Self-reset forgets clients and pairing ([`66be973`](https://github.com/jeanbottein/xonedo/commit/66be973)) | yes: a real self-reset on 2026-11-30, pad back in 4 s, pairing off after 60 s |
-| Auth callback under `drv_lock` ([`53bbded`](https://github.com/jeanbottein/xonedo/commit/53bbded)) | yes: 3 connections on 2026-11-30 (not under the debug kernel) |
-| OUT buffer error paths ([`7293ba2`](https://github.com/jeanbottein/xonedo/commit/7293ba2)) | yes: battery pull, switch-off and unplug while rumbling, no kernel warning |
-| Rumble timer after remove ([`72631e5`](https://github.com/jeanbottein/xonedo/commit/72631e5)) | yes on the host (2026-11-30), not under the debug kernel |
-| Auth: sleeping allocation, heap overflow ([`44f2c3c`](https://github.com/jeanbottein/xonedo/commit/44f2c3c), [`367658f`](https://github.com/jeanbottein/xonedo/commit/367658f)) | found under the debug kernel; the fixed build runs daily on the host, not re-run under the debug kernel |
-| `disable_rumble` ([`fa57fe0`](https://github.com/jeanbottein/xonedo/commit/fa57fe0), [`cda308a`](https://github.com/jeanbottein/xonedo/commit/cda308a)) | no |
-| `make install` downloads the firmware ([`4700289`](https://github.com/jeanbottein/xonedo/commit/4700289)) | no |
-| Shutdown hook on 6.6.157+ ([`1cb4b9f`](https://github.com/jeanbottein/xonedo/commit/1cb4b9f)) | no (we run 7.x) |
+| Warm start: WLAN reset, RX drain, radio stop ([`566c823`](https://github.com/jeanbottein/xonedo/commit/566c823), [`1fd024b`](https://github.com/jeanbottein/xonedo/commit/1fd024b)) | yes: upload stalls 3 in 13 → 0 in 180+ warm loads; daily use since November |
+| Confirmed MCU commands ([`746ad79`](https://github.com/jeanbottein/xonedo/commit/746ad79)) | yes: daily use since 2026-11-28, warm reloads, `failed 0` |
+| Self-reset forgets clients and pairing ([`0ff5fb9`](https://github.com/jeanbottein/xonedo/commit/0ff5fb9)) | yes: a real self-reset on 2026-11-30, pad back in 4 s, pairing off after 60 s |
+| Auth callback under `drv_lock` ([`f0e83fc`](https://github.com/jeanbottein/xonedo/commit/f0e83fc)) | yes: 3 connections on 2026-11-30 (not under the debug kernel) |
+| OUT buffer error paths ([`d9de4bc`](https://github.com/jeanbottein/xonedo/commit/d9de4bc)) | yes: battery pull, switch-off and unplug while rumbling, no kernel warning |
+| Rumble timer after remove ([`44b42f4`](https://github.com/jeanbottein/xonedo/commit/44b42f4)) | yes on the host (2026-11-30), not under the debug kernel |
+| Auth: sleeping allocation, heap overflow ([`da1929d`](https://github.com/jeanbottein/xonedo/commit/da1929d)) | found under the debug kernel; the fixed build runs daily on the host, not re-run under the debug kernel |
+| `disable_rumble` ([`920963f`](https://github.com/jeanbottein/xonedo/commit/920963f), [`1389d58`](https://github.com/jeanbottein/xonedo/commit/1389d58)) | no |
+| `make install` downloads the firmware ([`542192e`](https://github.com/jeanbottein/xonedo/commit/542192e)) | no |
+| Shutdown hook on 6.6.157+ ([`54c4c38`](https://github.com/jeanbottein/xonedo/commit/54c4c38)) | no (we run 7.x) |
 | `xone_mtnet` (new dongle `02fe`) | never (no `02fe`) |
 
 ## A. Quick checks on the host (about 30 minutes, normal kernel)
@@ -51,8 +51,8 @@ sudo tests/hardware/xone-debug-run.sh ~/xonedo
 |---|---|
 | Boot with `mt76x2u` not blacklisted | `mt76x2u` took the `02e6` as a Wi-Fi adapter; unbinding it dropped the dongle off USB until a replug |
 | Boot with the blacklist | `xone_dongle` took the dongle, firmware OK |
-| First connection | lockdep: `GFP_KERNEL` allocation in softirq (`gip_auth_get_transcript`) → fixed [`44f2c3c`](https://github.com/jeanbottein/xonedo/commit/44f2c3c) |
-| Second connection | KASAN: slab-out-of-bounds write in `crypto_sha256_export` (sized with `descsize`, not `statesize`) → fixed [`367658f`](https://github.com/jeanbottein/xonedo/commit/367658f) |
+| First connection | lockdep: `GFP_KERNEL` allocation in softirq (`gip_auth_get_transcript`) → fixed [`da1929d`](https://github.com/jeanbottein/xonedo/commit/da1929d) |
+| Second connection | KASAN: slab-out-of-bounds write in `crypto_sha256_export` (sized with `descsize`, not `statesize`) → fixed [`da1929d`](https://github.com/jeanbottein/xonedo/commit/da1929d) |
 
 Caveat: handing the dongle between the host's driver and qemu left the chip answering `-121` until a physical replug. Keep the host driver off the dongle (blacklist it for the test) and give qemu a freshly plugged dongle.
 

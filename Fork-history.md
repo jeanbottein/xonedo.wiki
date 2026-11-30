@@ -23,11 +23,11 @@
 
 **What we did** (the same as mainline `mt76x2u` and MediaTek's reference driver):
 
-- Before a warm firmware load, reset and power up the WLAN block, then stop RX and drain both bulk-IN endpoints ([`77301ce`](https://github.com/jeanbottein/xonedo/commit/77301ce), [`6d47707`](https://github.com/jeanbottein/xonedo/commit/6d47707)). Upload stalls went from 3 in 13 to 0 in 180+.
-- Stop the radio on unload, shutdown and restart ([`9fbc7d6`](https://github.com/jeanbottein/xonedo/commit/9fbc7d6)).
-- No pairing channel scan on `02e6` ([`93edd2b`](https://github.com/jeanbottein/xonedo/commit/93edd2b)).
-- Read the client address back from the WCID table, and reset the dongle if the firmware ignored it ([`c1d84b6`](https://github.com/jeanbottein/xonedo/commit/c1d84b6), [`175437b`](https://github.com/jeanbottein/xonedo/commit/175437b)). The reset also forgets clients and pairing state ([`66be973`](https://github.com/jeanbottein/xonedo/commit/66be973)); before that, the LED could keep blinking until shutdown and leave ghost client slots.
-- Confirmed firmware commands ([`3ea4da7`](https://github.com/jeanbottein/xonedo/commit/3ea4da7)): number each command, send them one at a time, wait for the answer and resend, as mainline `mt76x02u` does. xone and xow always sent sequence 0 and ignored the answers. The read-back stays as a safety net: we still don't know why the address write was lost.
+- Before a warm firmware load, reset and power up the WLAN block, then stop RX and drain both bulk-IN endpoints ([`566c823`](https://github.com/jeanbottein/xonedo/commit/566c823)). Upload stalls went from 3 in 13 to 0 in 180+.
+- Stop the radio on unload, shutdown and restart ([`1fd024b`](https://github.com/jeanbottein/xonedo/commit/1fd024b)).
+- No pairing channel scan on `02e6` ([`bdb9177`](https://github.com/jeanbottein/xonedo/commit/bdb9177)).
+- Read the client address back from the WCID table, and reset the dongle if the firmware ignored it ([`8aa54cc`](https://github.com/jeanbottein/xonedo/commit/8aa54cc)). The reset also forgets clients and pairing state ([`0ff5fb9`](https://github.com/jeanbottein/xonedo/commit/0ff5fb9)); before that, the LED could keep blinking until shutdown and leave ghost client slots.
+- Confirmed firmware commands ([`746ad79`](https://github.com/jeanbottein/xonedo/commit/746ad79)): number each command, send them one at a time, wait for the answer and resend, as mainline `mt76x02u` does. xone and xow always sent sequence 0 and ignored the answers. The read-back stays as a safety net: we still don't know why the address write was lost.
 
 **Tried and dropped:** clearing stale WCID entries at radio init, as mainline does. On the `02e6` it hung the chip on cold starts, then on warm reloads after one. It's not in `master`. Upstream's variant (dlundqvist/xone#240) is an open experiment.
 
@@ -52,9 +52,9 @@ Upstream activity on the dongle was low, so `master` carries open dlundqvist/xon
 | #204 | `from_timer` compatibility (only the guard; its `hrtimer_setup()` hunk broke kernels before 6.15) |
 | #214 | CI compile test |
 | #189 | trigger rumble by pressure (from xpadneo), off by default |
-| #238 | `disable_rumble` module parameter ([`fa57fe0`](https://github.com/jeanbottein/xonedo/commit/fa57fe0)) |
+| #238 | `disable_rumble` module parameter ([`920963f`](https://github.com/jeanbottein/xonedo/commit/920963f)) |
 
-And from gabrielaguiar96 (2026-11-29): OUT buffer error paths ([`7293ba2`](https://github.com/jeanbottein/xonedo/commit/7293ba2)), and the auth callback racing a driver unbind ([`53bbded`](https://github.com/jeanbottein/xonedo/commit/53bbded)).
+And from gabrielaguiar96 (2026-11-29): OUT buffer error paths ([`d9de4bc`](https://github.com/jeanbottein/xonedo/commit/d9de4bc)), and the auth callback racing a driver unbind ([`f0e83fc`](https://github.com/jeanbottein/xonedo/commit/f0e83fc)).
 
 Skipped: #233 and #225 (already covered), #193 (overlaps our reset fixes), #224 (changes pairing, has `#define CONFIG_PM`), #200 (needs its own port), #228/#205 (wired only), #234 (not relevant).
 
@@ -62,22 +62,22 @@ Skipped: #233 and #225 (already covered), #193 (overlaps our reset fixes), #224 
 
 A code review, the fuzzer and a debug kernel found 13 bugs across the driver:
 
-- **bus:** a double free ([`7e8a0fe`](https://github.com/jeanbottein/xonedo/commit/7e8a0fe)), leaked half-connected clients ([`789195b`](https://github.com/jeanbottein/xonedo/commit/789195b)), a chunked-send race ([`5ef2038`](https://github.com/jeanbottein/xonedo/commit/5ef2038)), a lock re-initialised while held ([`257be00`](https://github.com/jeanbottein/xonedo/commit/257be00)), an unaligned read ([`ec8522f`](https://github.com/jeanbottein/xonedo/commit/ec8522f), found by the fuzzer).
-- **dongle:** a lost OUT URB ([`11225bf`](https://github.com/jeanbottein/xonedo/commit/11225bf)), a 5 s wait on unplug ([`eb3d844`](https://github.com/jeanbottein/xonedo/commit/eb3d844)).
-- **auth:** the session key was logged ([`85f80a3`](https://github.com/jeanbottein/xonedo/commit/85f80a3)); a sleeping allocation in the RX path ([`44f2c3c`](https://github.com/jeanbottein/xonedo/commit/44f2c3c), found by lockdep); a heap overflow on every authenticated connection ([`367658f`](https://github.com/jeanbottein/xonedo/commit/367658f), found by KASAN).
-- **gamepad/headset:** a rumble use-after-free ([`72631e5`](https://github.com/jeanbottein/xonedo/commit/72631e5)), a capture buffer overflow ([`20e45e5`](https://github.com/jeanbottein/xonedo/commit/20e45e5)), a remove race ([`3531589`](https://github.com/jeanbottein/xonedo/commit/3531589)).
-- [`0480c52`](https://github.com/jeanbottein/xonedo/commit/0480c52) explains in code comments what was deliberately left alone.
+- **bus:** a double free ([`771ae02`](https://github.com/jeanbottein/xonedo/commit/771ae02)), leaked half-connected clients ([`302b64f`](https://github.com/jeanbottein/xonedo/commit/302b64f)), a chunked-send race ([`a28fe6a`](https://github.com/jeanbottein/xonedo/commit/a28fe6a)), a lock re-initialised while held ([`ca2404f`](https://github.com/jeanbottein/xonedo/commit/ca2404f)), an unaligned read ([`8aee7f5`](https://github.com/jeanbottein/xonedo/commit/8aee7f5), found by the fuzzer).
+- **dongle:** a lost OUT URB ([`9f91597`](https://github.com/jeanbottein/xonedo/commit/9f91597)), a 5 s wait on unplug ([`a583006`](https://github.com/jeanbottein/xonedo/commit/a583006)).
+- **auth:** the session key was logged ([`d09ff23`](https://github.com/jeanbottein/xonedo/commit/d09ff23)); a sleeping allocation in the RX path ([`da1929d`](https://github.com/jeanbottein/xonedo/commit/da1929d), found by lockdep); a heap overflow on every authenticated connection ([`da1929d`](https://github.com/jeanbottein/xonedo/commit/da1929d), found by KASAN).
+- **gamepad/headset:** a rumble use-after-free ([`44b42f4`](https://github.com/jeanbottein/xonedo/commit/44b42f4)), a capture buffer overflow ([`c1cecf8`](https://github.com/jeanbottein/xonedo/commit/c1cecf8)), a remove race ([`43a162f`](https://github.com/jeanbottein/xonedo/commit/43a162f)).
+- [`c4c3adf`](https://github.com/jeanbottein/xonedo/commit/c4c3adf) explains in code comments what was deliberately left alone.
 
 These were sent upstream as OpenGamingCollective/xonedo#13 to #16, which stay open.
 
 ### 5. Install: no surprises on the old dongle
 
-- `mt76x2u` is blacklisted again and loaded by udev only for `02fe` ([`2a87e31`](https://github.com/jeanbottein/xonedo/commit/2a87e31)). Without the blacklist, `mt76x2u` took the `02e6` as a Wi-Fi adapter (reproduced in a VM), and unbinding it dropped the dongle off USB.
+- `mt76x2u` is blacklisted again and loaded by udev only for `02fe` ([`0da198a`](https://github.com/jeanbottein/xonedo/commit/0da198a)). Without the blacklist, `mt76x2u` took the `02e6` as a Wi-Fi adapter (reproduced in a VM), and unbinding it dropped the dongle off USB.
 - `xpad` is no longer blacklisted: this tree has no wired driver.
-- `make install` downloads Microsoft's firmware again for `02e6` and the built-in dongles ([`4700289`](https://github.com/jeanbottein/xonedo/commit/4700289)). After #235 it had silently stopped.
+- `make install` downloads Microsoft's firmware again for `02e6` and the built-in dongles ([`542192e`](https://github.com/jeanbottein/xonedo/commit/542192e)). After #235 it had silently stopped.
 
 ### 6. Test what we can't test by hand
 
-- `tests/fuzz`: libFuzzer harnesses for the GIP parser and headset capture, with ASan and UBSan ([`a98e649`](https://github.com/jeanbottein/xonedo/commit/a98e649)). They find the old double free and overflow within minutes; about 1.3 billion inputs ran clean after the fixes.
-- CI builds against the newest headers of every kernel series from 6.5 to 7.4 with `-Werror`, and fuzzes on each push. It caught two kernel API breaks: `skb_unshare()` is gone in 7.4 ([`3c30e6d`](https://github.com/jeanbottein/xonedo/commit/3c30e6d)), and the drvwrap removal was backported in 6.6.157 ([`1cb4b9f`](https://github.com/jeanbottein/xonedo/commit/1cb4b9f)).
+- `tests/fuzz`: libFuzzer harnesses for the GIP parser and headset capture, with ASan and UBSan ([`faef7c1`](https://github.com/jeanbottein/xonedo/commit/faef7c1)). They find the old double free and overflow within minutes; about 1.3 billion inputs ran clean after the fixes.
+- CI builds against the newest headers of every kernel series from 6.5 to 7.4 with `-Werror`, and fuzzes on each push. It caught two kernel API breaks: `skb_unshare()` is gone in 7.4 ([`54c4c38`](https://github.com/jeanbottein/xonedo/commit/54c4c38)), and the drvwrap removal was backported in 6.6.157 ([`54c4c38`](https://github.com/jeanbottein/xonedo/commit/54c4c38)).
 - `tests/hardware`: a script that runs the dongle under Fedora's `kernel-debug` (KASAN, lockdep). See [[Testing]].
