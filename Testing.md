@@ -2,7 +2,7 @@
 
 CI builds `master` against every kernel series from 6.5 to 7.4 and runs the fuzzers, but it can't plug in a dongle. This page says what ran on real hardware, and what still has to.
 
-Test setup: one `045e:02e6` dongle, Elite Series 1 and Series pads, Bazzite. Note the commit you tested (`git log -1 --oneline`) with each result.
+Test setup: a `045e:02e6` and a `045e:02fe` dongle, Elite Series 1 and Series pads, Bazzite. Note the commit you tested (`git log -1 --oneline`) with each result.
 
 ## Status
 
@@ -18,7 +18,8 @@ Test setup: one `045e:02e6` dongle, Elite Series 1 and Series pads, Bazzite. Not
 | `disable_rumble` ([`920963f`](https://github.com/jeanbottein/xonedo/commit/920963f), [`1389d58`](https://github.com/jeanbottein/xonedo/commit/1389d58)) | no |
 | `make install` downloads the firmware ([`542192e`](https://github.com/jeanbottein/xonedo/commit/542192e)) | no |
 | Shutdown hook on 6.6.157+ ([`54c4c38`](https://github.com/jeanbottein/xonedo/commit/54c4c38)) | no (we run 7.x) |
-| `xone_mtnet` (new dongle `02fe`) | never (no `02fe`) |
+| New dongle `02fe` on `xone_dongle` ([`8624e45`](https://github.com/jeanbottein/xonedo/commit/8624e45)) | yes: firmware load, pairing, connection, rumble (2026-11-30) |
+| `xone_mtnet` (opt-in for the `02fe`) | not yet |
 
 ## A. Quick checks on the host (about 30 minutes, normal kernel)
 

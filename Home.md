@@ -24,4 +24,4 @@ Open an [issue](https://github.com/jeanbottein/xonedo/issues/new) with your dong
 
 ## Test hardware
 
-One `045e:02e6` dongle (the original adapter), Elite Series 1 and Series controllers, Bazzite (Fedora) on kernels 7.2 and 7.3. No `02fe` dongle: `xone_mtnet` has never run here. Reports from other dongles are welcome in [issue #8](https://github.com/jeanbottein/xonedo/issues/8).
+A `045e:02e6` dongle (the original adapter) and, since 2026-11-30, a `045e:02fe` (the slim one), Elite Series 1 and Series controllers, Bazzite (Fedora) on kernels 7.2 and 7.3. `xone_mtnet` (an opt-in alternative for the `02fe`) hasn't run here yet. Reports from other dongles are welcome in [issue #8](https://github.com/jeanbottein/xonedo/issues/8).

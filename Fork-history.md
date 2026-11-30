@@ -13,7 +13,7 @@
 | 2026-11-22 | Review of the whole driver (13 fixes), fuzzing harnesses, a Fedora `kernel-debug` run (two auth bugs), install fixes. Driver-wide fixes sent upstream as OpenGamingCollective/xonedo#13 to #16 |
 | 2026-11-28 | Self-reset cleanup; CI across kernels 6.5 to 7.4 plus fuzzing; `make install` downloads Microsoft's firmware again |
 | 2026-11-29 | Community review: three fixes and `disable_rumble` taken from dlundqvist/xone contributors |
-| 2026-11-30 | The built-but-not-run fixes run on the dongle and pass. `master` becomes the default branch, with a clean history |
+| 2026-11-30 | The built-but-not-run fixes run on the dongle and pass. `master` becomes the default branch, with a clean history. The new dongle (`02fe`) goes back to `xone_dongle`; `xone_mtnet` becomes opt-in |
 
 ## Decisions
 
@@ -41,7 +41,7 @@ Upstream activity on the dongle was low, so `master` carries open dlundqvist/xon
 
 | PR | What |
 |---|---|
-| #235 | `xone_mtnet`: the new dongle (`02fe`) on the kernel's `mt76x2u` and linux-firmware, wake on wireless (**never run here: no `02fe`**) |
+| #235 | `xone_mtnet`: the new dongle (`02fe`) on the kernel's `mt76x2u` and linux-firmware, wake on wireless. **Opt-in** (`install/mtnet/install.sh`), not run here yet |
 | #236 | headset: build on Linux 7.4 |
 | #231 | `system_percpu_wq`; firmware/hardware version in sysfs |
 | #216 | restore radio power mode and calibration after resume |
@@ -70,13 +70,17 @@ A code review, the fuzzer and a debug kernel found 13 bugs across the driver:
 
 These were sent upstream as OpenGamingCollective/xonedo [#13](https://github.com/OpenGamingCollective/xonedo/pull/13) to [#16](https://github.com/OpenGamingCollective/xonedo/pull/16), which stay open.
 
-### 5. Install: no surprises on the old dongle
+### 5. Every dongle on `xone_dongle`; `xone_mtnet` opt-in
+
+#235 had moved the new dongle (`02fe`) off `xone_dongle` and made `make install` set up `xone_mtnet` for it, an untested path; without that setup the dongle had no driver. Since 2026-11-30, `xone_dongle` claims the `02fe` again, as upstream does, so every dongle gets the warm-start and pairing fixes ([`8624e45`](https://github.com/jeanbottein/xonedo/commit/8624e45)). `xone_mtnet` stays available: `sudo ./install/mtnet/install.sh`, then replug.
+
+### 6. Install: no surprises on the old dongle
 
 - `mt76x2u` is blacklisted again and loaded by udev only for `02fe` ([`0da198a`](https://github.com/jeanbottein/xonedo/commit/0da198a)). Without the blacklist, `mt76x2u` took the `02e6` as a Wi-Fi adapter (reproduced in a VM), and unbinding it dropped the dongle off USB.
 - `xpad` is no longer blacklisted: this tree has no wired driver.
 - `make install` downloads Microsoft's firmware again for `02e6` and the built-in dongles ([`542192e`](https://github.com/jeanbottein/xonedo/commit/542192e)). After #235 it had silently stopped.
 
-### 6. Test what we can't test by hand
+### 7. Test what we can't test by hand
 
 - `tests/fuzz`: libFuzzer harnesses for the GIP parser and headset capture, with ASan and UBSan ([`faef7c1`](https://github.com/jeanbottein/xonedo/commit/faef7c1)). They find the old double free and overflow within minutes; about 1.3 billion inputs ran clean after the fixes.
 - CI builds against the newest headers of every kernel series from 6.5 to 7.4 with `-Werror`, and fuzzes on each push. It caught two kernel API breaks: `skb_unshare()` is gone in 7.4 ([`54c4c38`](https://github.com/jeanbottein/xonedo/commit/54c4c38)), and the drvwrap removal was backported in 6.6.157 ([`54c4c38`](https://github.com/jeanbottein/xonedo/commit/54c4c38)).
