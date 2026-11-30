@@ -1,7 +1,7 @@
 # Fork history: what changed since the fork, and why
 
 - **Fork point:** OpenGamingCollective/xonedo `master` at [`982cbcb`](https://github.com/jeanbottein/xonedo/commit/982cbcb) (2026-03-15). That tree already had wired support removed.
-- **Today:** `master` has the community's fixes and ours as a clean history: no back-and-forth, no docs in the tree. The older working line `main` (formerly `supermcuack`) kept every step and is being retired.
+- **Today:** `master` has the community's fixes and ours as a clean history: no back-and-forth, no docs in the tree. The older working line `main` (formerly `supermcuack`) kept every step; it was retired on 2026-11-30 (its docs are this wiki).
 
 ## Timeline
 
