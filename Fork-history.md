@@ -68,7 +68,7 @@ A code review, the fuzzer and a debug kernel found 13 bugs across the driver:
 - **gamepad/headset:** a rumble use-after-free ([`44b42f4`](https://github.com/jeanbottein/xonedo/commit/44b42f4)), a capture buffer overflow ([`c1cecf8`](https://github.com/jeanbottein/xonedo/commit/c1cecf8)), a remove race ([`43a162f`](https://github.com/jeanbottein/xonedo/commit/43a162f)).
 - [`c4c3adf`](https://github.com/jeanbottein/xonedo/commit/c4c3adf) explains in code comments what was deliberately left alone.
 
-These were sent upstream as OpenGamingCollective/xonedo#13 to #16, which stay open.
+These were sent upstream as OpenGamingCollective/xonedo [#13](https://github.com/OpenGamingCollective/xonedo/pull/13) to [#16](https://github.com/OpenGamingCollective/xonedo/pull/16), which stay open.
 
 ### 5. Install: no surprises on the old dongle
 

@@ -6,15 +6,21 @@ The goal: the best Linux driver for the wireless adapter. Warm-start and pairing
 
 ## Branches
 
-- **`master`** (default): what we recommend using. Community fixes and ours, each tested on real hardware or very safe. One topic per commit, no documentation in the tree.
+- **`master`** (default): what we recommend using. Community fixes and ours, one topic per commit, no documentation in the tree. Tested on the `02e6`; see [[Testing]] for what ran on hardware and what was only built.
 - **`experimental`**: ideas being tried out. Each one has an issue labelled [`experiment`](https://github.com/jeanbottein/xonedo/issues?q=label%3Aexperiment).
-- `upstream/*`: the branches behind the PRs sent to OpenGamingCollective/xonedo (#13 to #16).
+- `upstream/*`: the branches behind the PRs sent to OpenGamingCollective/xonedo ([#13](https://github.com/OpenGamingCollective/xonedo/pull/13) to [#16](https://github.com/OpenGamingCollective/xonedo/pull/16)).
 
 ## Pages
 
 - [[Fork history]]: what changed since the fork, and why.
 - [[Testing]]: what was checked and how, and the checks still to run on real hardware.
+- Solved problems, one per symptom: [issues labelled `fixed`](https://github.com/jeanbottein/xonedo/issues?q=label%3Afixed).
+- Community PRs taken into `master`, with credits: [#25](https://github.com/jeanbottein/xonedo/issues/25).
 - Experiments in progress: [issues labelled `experiment`](https://github.com/jeanbottein/xonedo/issues?q=label%3Aexperiment).
+
+## Reporting a problem
+
+Open an [issue](https://github.com/jeanbottein/xonedo/issues/new) with your dongle's USB ID (`lsusb | grep 045e`), your kernel (`uname -r`), and `journalctl -k -b | grep -E 'xone|gip'`. A `make debug` build adds `xone-fix:` lines that help a lot.
 
 ## Test hardware
 
