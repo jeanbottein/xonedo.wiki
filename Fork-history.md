@@ -14,6 +14,7 @@
 | 2026-11-28 | Self-reset cleanup; CI across kernels 6.5 to 7.4 plus fuzzing; `make install` downloads Microsoft's firmware again |
 | 2026-11-29 | Community review: three fixes and `disable_rumble` taken from dlundqvist/xone contributors |
 | 2026-11-30 | The built-but-not-run fixes run on the dongle and pass. `master` becomes the default branch, with a clean history. The new dongle (`02fe`) goes back to `xone_dongle`; `xone_mtnet` becomes opt-in |
+| 2026-12-02 | A Rust port of the GIP parser is tried and parked (issue #30); the one bug it found, chunked headers with offset 0 sent without their offset byte, is fixed in C ([`cf543d9`](https://github.com/jeanbottein/xonedo/commit/cf543d9)) |
 
 ## Decisions
 

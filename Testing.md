@@ -19,6 +19,7 @@ Test setup: a `045e:02e6` and a `045e:02fe` dongle, Elite Series 1 and Series pa
 | `make install` downloads the firmware ([`542192e`](https://github.com/jeanbottein/xonedo/commit/542192e)) | no |
 | Shutdown hook on 6.6.157+ ([`54c4c38`](https://github.com/jeanbottein/xonedo/commit/54c4c38)) | no (we run 7.x) |
 | New dongle `02fe` on `xone_dongle` ([`8624e45`](https://github.com/jeanbottein/xonedo/commit/8624e45)) | yes: firmware load, pairing, connection, rumble (2026-11-30) |
+| Chunked header with offset 0 ([`cf543d9`](https://github.com/jeanbottein/xonedo/commit/cf543d9)) | smoke test only (2026-12-02): pad connects, authentication with a chunked host send, rumble, no warning. The resend from offset 0 it fixes wasn't reproduced; the encoding was checked in userspace before and after the fix |
 | `xone_mtnet` (opt-in for the `02fe`) | not yet |
 
 ## A. Quick checks on the host (about 30 minutes, normal kernel)
