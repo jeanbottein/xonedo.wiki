@@ -20,6 +20,7 @@ Test setup: a `045e:02e6` and a `045e:02fe` dongle, Elite Series 1 and Series pa
 | Shutdown hook on 6.6.157+ ([`54c4c38`](https://github.com/jeanbottein/xonedo/commit/54c4c38)) | no (we run 7.x) |
 | New dongle `02fe` on `xone_dongle` ([`8624e45`](https://github.com/jeanbottein/xonedo/commit/8624e45)) | yes: firmware load, pairing, connection, rumble (2026-11-30) |
 | Chunked header with offset 0 ([`cf543d9`](https://github.com/jeanbottein/xonedo/commit/cf543d9)) | smoke test only (2026-12-02): pad connects, authentication with a chunked host send, rumble, no warning. The resend from offset 0 it fixes wasn't reproduced; the encoding was checked in userspace before and after the fix |
+| Reset after a resume unless a pad connected ([`26fc93f`](https://github.com/jeanbottein/xonedo/commit/26fc93f), #33) | yes: 19 resumes on `experimental` (2026-11-30 → 12-07), 15 resets, no deaf dongle; at least 5 checked with a pad (back in 3–4 s); `master` build smoke test with one resume (2026-12-07) |
 | `xone_mtnet` (opt-in for the `02fe`) | not yet |
 
 ## A. Quick checks on the host (about 30 minutes, normal kernel)
@@ -35,7 +36,7 @@ Install a debug build so the `xone-fix:` lines are logged: `git pull && sudo mak
 7. **`disable_rumble`.** `options xone_gip_gamepad disable_rumble=Y` in `/etc/modprobe.d/`, reload. **Pass:** `Rumble is disabled.` in the log, no force feedback; also with `trigger_rumble_mode=1`.
 8. **Unplug with the pad on, while rumbling.** **Pass:** the unplug finishes at once (no `power off failed: -110`), `lsusb` doesn't hang, the pad comes back after a replug.
 9. **Reboot with the pad on, 3 times** (dlundqvist/xone#227). **Pass:** no replug needed, the pad reconnects by itself.
-10. **Suspend (S3), 3 times.** **Pass:** after resume the pad reconnects without a replug, no `init radio failed`. Known issue: about one resume in three leaves the dongle deaf; a fix is being tested on `experimental`.
+10. **Suspend (S3), 3 times.** **Pass:** after resume the pad reconnects without a replug, no `init radio failed`. With the pad off before the sleep and used to wake the PC, the log shows `after resume: resetting the dongle` and the pad connects a few seconds later (#33).
 
 Rumble helper: `gcc -O2 -o xone-test-helper tests/hardware/xone-test-helper.c`, then `./xone-test-helper rumble /dev/input/eventN 30000` (changes the effect every 20 ms). `./xone-test-helper reset /dev/bus/usb/BBB/DDD` does a USB reset, which takes the same path as the driver's self-reset.
 
