@@ -25,7 +25,7 @@
 
 **What we did** (the same as mainline `mt76x2u` and MediaTek's reference driver):
 
-- Before a warm firmware load, reset and power up the WLAN block, then stop RX and drain both bulk-IN endpoints ([`566c823`](https://github.com/jeanbottein/xonedo/commit/566c823)). Upload stalls went from 3 in 13 to 0 in 180+.
+- Before a warm firmware load, reset and power up the WLAN block, then stop RX and drain both bulk-IN endpoints ([`566c823`](https://github.com/jeanbottein/xonedo/commit/566c823)). Upload stalls went from 3 in 13 to 0 in 180+. A later test (2026-12-07, #20) points to stopping RX as the part that cures the stall; the drain stays as a safety net.
 - Stop the radio on unload, shutdown and restart ([`1fd024b`](https://github.com/jeanbottein/xonedo/commit/1fd024b)).
 - No pairing channel scan on `02e6` ([`bdb9177`](https://github.com/jeanbottein/xonedo/commit/bdb9177)).
 - Read the client address back from the WCID table, and reset the dongle if the firmware ignored it ([`8aa54cc`](https://github.com/jeanbottein/xonedo/commit/8aa54cc)). The reset also forgets clients and pairing state ([`0ff5fb9`](https://github.com/jeanbottein/xonedo/commit/0ff5fb9)); before that, the LED could keep blinking until shutdown and leave ghost client slots.
